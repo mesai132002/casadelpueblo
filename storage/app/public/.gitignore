@@ -1,0 +1,5 @@
+# YA NO SE USA (octubre de 2026). Lo subido desde el panel vive ahora en
+# public/media, que sí viaja en el repositorio: ver config/filesystems.php.
+# La carpeta se queda vacía por si algún paquete la espera.
+*
+!.gitignore

@@ -1,0 +1,21 @@
+-- ===========================================================================
+-- Cambios escritos a mano para las TABLAS DEL SERVIDOR
+-- ===========================================================================
+-- `php artisan sitio:servidor` pega este archivo al final de
+-- database/servidor/casadelpueblo.sql.
+--
+-- Las tablas del servidor (users, solicitudes, sessions, cache, jobs…) solo
+-- se CREAN si faltan: nunca se borran, porque tienen datos que nacen allá
+-- (las cuentas, las solicitudes del formulario). Por eso, si una migración
+-- les añade una columna, el ALTER TABLE tiene que escribirse AQUÍ, y de
+-- forma que se pueda importar dos veces: preguntando antes a
+-- information_schema si la columna ya existe. Ejemplo:
+--
+--   SET @falta := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
+--                  WHERE TABLE_SCHEMA = DATABASE()
+--                    AND TABLE_NAME = 'solicitudes' AND COLUMN_NAME = 'canal');
+--   SET @sql := IF(@falta, 'ALTER TABLE `solicitudes` ADD `canal` VARCHAR(40) NULL', 'SELECT 1');
+--   PREPARE p FROM @sql; EXECUTE p; DEALLOCATE PREPARE p;
+--
+-- Hoy no hay ninguno: las tablas nacen ya completas (2026-11-23).
+-- ===========================================================================

@@ -1,0 +1,47 @@
+<IfModule mod_rewrite.c>
+    <IfModule mod_negotiation.c>
+        Options -MultiViews -Indexes
+    </IfModule>
+
+    RewriteEngine On
+
+    # ─────────────────────────────────────────────────────────────────────
+    # UNA SOLA DIRECCIÓN (por activar cuando el dominio esté decidido)
+    # ─────────────────────────────────────────────────────────────────────
+    # La página escribe sus imágenes con APP_URL y la política de seguridad
+    # solo deja cargar las del MISMO origen. Si el sitio responde en varias
+    # variantes (http/https, con y sin www), quien entre por la que no es
+    # APP_URL se queda sin imágenes. En el otro sitio de este mismo servidor
+    # se resolvió así; aquí se quita el «#» de las seis líneas y se cambia
+    # «dominio\.mx» y «https://www.dominio.mx» por el dominio real, que tiene
+    # que ser EXACTAMENTE el de APP_URL. Llega al servidor con el git pull.
+    #
+    # /.well-known/ queda fuera: por ahí valida cPanel el certificado.
+    #
+    # RewriteCond %{HTTP_HOST} ^(www\.)?dominio\.mx$ [NC]
+    # RewriteCond %{REQUEST_URI} !^/\.well-known/
+    # RewriteCond %{HTTPS} !=on
+    # RewriteCond %{HTTP:X-Forwarded-Proto} !=https
+    # RewriteRule ^ https://www.dominio.mx%{REQUEST_URI} [L,R=301]
+    # RewriteCond %{HTTP_HOST} ^dominio\.mx$ [NC]
+    # RewriteCond %{REQUEST_URI} !^/\.well-known/
+    # RewriteRule ^ https://www.dominio.mx%{REQUEST_URI} [L,R=301]
+
+    # Handle Authorization Header
+    RewriteCond %{HTTP:Authorization} .
+    RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+
+    # Handle X-XSRF-Token Header
+    RewriteCond %{HTTP:x-xsrf-token} .
+    RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
+
+    # Redirect Trailing Slashes If Not A Folder...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_URI} (.+)/$
+    RewriteRule ^ %1 [L,R=301]
+
+    # Send Requests To Front Controller...
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteRule ^ index.php [L]
+</IfModule>

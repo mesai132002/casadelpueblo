@@ -1,0 +1,243 @@
+/*
+ * La Casa del Pueblo — hoja de estilo del sitio.
+ *
+ * §1 a §6 son LA HOJA DEL BOCETO, copiada tal cual (La Casa del Pueblo _ Paso
+ * de Ovejas.html): la primera etapa se ve exactamente igual. Lo nuevo va
+ * después, en §7 y siguientes, con las mismas variables de color.
+ *
+ * Índice
+ *   §1  Colores y letras (variables) · modo oscuro
+ *   §2  Base, barra fija y navegación
+ *   §3  Portada (héroe), botones y burbuja
+ *   §4  Secciones, tarjetas, localidades y notas
+ *   §5  Formulario, noticias, contacto y pie
+ *   §6  Teléfono (≤ 760 px) y movimiento reducido
+ *   §7  Carrusel de imágenes (nuevo)
+ *   §8  La imagen abierta (ventana a pantalla completa, nueva)
+ *   §9  Formulario: errores, trampa y captcha (nuevo)
+ *   §10 Noticias: listado y ficha (nuevo)
+ *   §11 Páginas sencillas: aviso de privacidad y obra (nuevo)
+ */
+
+/* §1 Colores y letras ---------------------------------------------------- */
+:root{
+  --guinda:#A71930;--guinda-d:#7B1428;--bg:#FFFFFF;--sec:#F3F1EF;--oro:#D8B56D;--txt:#343434;--muted:#5d5853;--card:#FFFFFF;--line:#e4dfda;--on-guinda:#FFFFFF;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;--sans:"Nunito Sans",system-ui,-apple-system,"Segoe UI",Arial,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#1d1a19;--sec:#262221;--txt:#ece8e4;--muted:#b9b2ab;--card:#2d2928;--line:#3f3a38;--guinda:#d6475d}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#1d1a19;--sec:#262221;--txt:#ece8e4;--muted:#b9b2ab;--card:#2d2928;--line:#3f3a38;--guinda:#d6475d}
+
+/* §2 Base, barra fija y navegación --------------------------------------- */
+html{scroll-behavior:smooth;scroll-padding-top:calc(72px + env(safe-area-inset-top,0px))}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.65 var(--sans)}
+a{color:inherit}
+.wrap{max-width:1040px;margin:0 auto;padding:0 22px}
+header.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:30;background:var(--bg)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:64px}
+.logo{font:800 19px/1.1 var(--serif);color:var(--guinda);text-decoration:none}
+.logo small{display:block;font:600 12px var(--sans);color:var(--muted)}
+nav{display:flex;gap:4px 18px;flex-wrap:wrap;justify-content:flex-end}
+nav a{font-weight:600;font-size:15px;text-decoration:none;padding:6px 2px;border-bottom:2px solid transparent}
+nav a:hover,nav a:focus-visible{border-color:var(--oro)}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--oro);outline-offset:2px}
+
+/* §3 Portada (héroe), botones y burbuja ---------------------------------- */
+.hero{background:var(--guinda-d);color:var(--on-guinda);position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:1.25fr .75fr;gap:32px;align-items:center;padding-top:72px;padding-bottom:84px}
+.hero h1{font:800 clamp(44px,8vw,92px)/.98 var(--serif);margin:0 0 22px;letter-spacing:-.02em}
+.hero p{font-size:19px;max-width:34em;margin:0 0 28px;color:#f6e9ec}
+.btns{display:flex;flex-wrap:wrap;gap:12px}
+.btn{display:inline-block;font:700 16px var(--sans);padding:14px 22px;border-radius:999px;text-decoration:none;border:2px solid var(--oro);cursor:pointer}
+.btn.p{background:var(--oro);color:#2c2312}
+.btn.s{background:transparent;color:#fff}
+.btn:hover{filter:brightness(1.07)}
+.bubble{background:var(--oro);color:#2c2312;border-radius:28px 28px 28px 4px;padding:26px 26px 24px;font:600 22px/1.3 var(--serif);transform:rotate(-2deg);box-shadow:10px 10px 0 rgba(0,0,0,.22)}
+.bubble span{display:block;font:600 14px var(--sans);margin-top:12px;opacity:.8}
+.kw{font:600 14px var(--sans);color:#e9cfd4;margin-top:22px}
+
+/* §4 Secciones, tarjetas, localidades y notas ---------------------------- */
+section{padding:68px 0}
+section.alt{background:var(--sec)}
+h2{font:800 clamp(28px,4.4vw,42px)/1.12 var(--serif);color:var(--guinda);margin:0 0 16px;letter-spacing:-.01em}
+.lead{max-width:40em;color:var(--muted);margin:0 0 30px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--guinda);border-radius:6px;padding:22px}
+.card:nth-child(even){border-left-color:var(--oro)}
+.card h3{font:800 20px/1.2 var(--serif);margin:0 0 8px}
+.card p{margin:0;color:var(--muted);font-size:16px}
+.note{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px;margin-top:26px;max-width:46em}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:start}
+.loc{display:flex;flex-wrap:wrap;gap:8px;list-style:none;padding:0;margin:20px 0 0}
+.loc li{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px}
+
+/* §5 Formulario, noticias, contacto y pie -------------------------------- */
+form{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:24px;display:grid;gap:14px}
+label{font-weight:700;font-size:15px;display:grid;gap:6px}
+input,select,textarea{font:inherit;color:var(--txt);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:11px 12px;width:100%}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400;font-size:14px;color:var(--muted)}
+.chk input{width:auto;margin-top:5px}
+.msg{font-size:14px;color:var(--muted);min-height:1.2em;margin:0}
+.news{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.news li{padding:16px 18px;background:var(--card);border:1px solid var(--line);border-radius:6px}
+.news b{display:block;font-family:var(--serif)}
+dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:10px 18px}
+dt{font-weight:700}dd{margin:0;color:var(--muted)}
+footer{background:var(--guinda-d);color:#f6e9ec;padding:32px 0 36px;font-size:14px}
+footer p{margin:6px 0;max-width:52em}
+
+/* §6 Teléfono y movimiento reducido -------------------------------------- */
+@media (max-width:760px){
+  .hero .wrap,.two{grid-template-columns:1fr}
+  .hero .wrap{padding-top:44px;padding-bottom:56px}
+  .bubble{transform:none;font-size:20px}
+  nav{justify-content:flex-start}
+  .bar{padding:8px 0;flex-direction:column;align-items:flex-start;gap:6px}
+  section{padding:48px 0}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ======================================================================== */
+/* LO NUEVO (después del boceto)                                             */
+/* ======================================================================== */
+
+/* Utilidades: ocultar para la vista y no para el lector de pantalla. */
+.solo-lector{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.salto{position:absolute;left:12px;top:-60px;z-index:40;background:var(--oro);color:#2c2312;padding:10px 16px;border-radius:999px;font-weight:700;text-decoration:none}
+.salto:focus{top:12px}
+/* Un dato que todavía no se llena en el panel (nunca un corchete). */
+.por-confirmar{font-style:italic;opacity:.85}
+
+/* §7 Carrusel de imágenes -------------------------------------------------
+ * Entre la portada y «Un espacio abierto para nuestra gente». Lo llena el
+ * panel → Carrusel. El navegador desliza (scroll-snap): sin JavaScript se
+ * sigue pudiendo recorrer con el dedo o la rueda; el guion solo añade las
+ * flechas, los puntos y el paso automático.
+ */
+.carrusel{padding:28px 0 34px;background:var(--sec)}
+.carrusel__marco{position:relative}
+.carrusel__pista{display:flex;gap:0;overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;border-radius:10px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.carrusel__pista::-webkit-scrollbar{display:none}
+.carrusel__item{flex:0 0 100%;scroll-snap-align:start;scroll-snap-stop:always;margin:0;position:relative}
+.carrusel__abrir{display:block;width:100%;padding:0;border:0;background:var(--guinda-d);cursor:zoom-in;position:relative;aspect-ratio:16/7;overflow:hidden;border-radius:10px;font:inherit;color:inherit;text-align:left}
+.carrusel__abrir img{display:block;width:100%;height:100%;object-fit:cover}
+.carrusel__titulo{display:block;position:absolute;left:0;right:0;bottom:0;margin:0;padding:48px 24px 20px;color:#fff;font:800 clamp(20px,2.6vw,30px)/1.15 var(--serif);background:linear-gradient(to top,rgba(43,10,18,.85),rgba(43,10,18,0));text-shadow:0 1px 2px rgba(0,0,0,.35)}
+.carrusel__titulo small{display:block;margin-top:6px;font:600 14px var(--sans);color:var(--oro)}
+.carrusel__flecha{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:999px;border:2px solid var(--oro);background:rgba(43,10,18,.55);color:#fff;font:700 22px/1 var(--sans);cursor:pointer;display:grid;place-items:center;z-index:2}
+.carrusel__flecha:hover{background:var(--guinda-d)}
+.carrusel__flecha--prev{left:12px}
+.carrusel__flecha--next{right:12px}
+.carrusel__puntos{display:flex;justify-content:center;gap:10px;margin:14px 0 0;padding:0;list-style:none}
+.carrusel__punto{width:12px;height:12px;border-radius:999px;border:2px solid var(--guinda);background:transparent;padding:0;cursor:pointer}
+.carrusel__punto[aria-current="true"]{background:var(--guinda)}
+/* Las flechas y los puntos solo existen cuando el guion los enciende. */
+.carrusel [hidden]{display:none!important}
+@media (max-width:760px){
+  .carrusel{padding:18px 0 24px}
+  .carrusel__abrir{aspect-ratio:4/3}
+  .carrusel__titulo{padding:40px 16px 14px}
+  .carrusel__flecha{width:38px;height:38px;font-size:19px}
+  .carrusel__flecha--prev{left:8px}
+  .carrusel__flecha--next{right:8px}
+}
+
+/* §8 La imagen abierta (ventana a pantalla completa) ----------------------
+ * <dialog> nativo: Esc la cierra, el foco queda dentro y vuelve al botón al
+ * cerrar. La descripción y el botón de destino salen solo aquí.
+ */
+.visor{width:min(980px,calc(100vw - 24px));max-height:calc(100dvh - 24px);padding:0;border:0;border-radius:12px;background:var(--card);color:var(--txt);overflow:auto}
+.visor::backdrop{background:rgba(20,8,12,.78)}
+.visor__img{display:block;width:100%;max-height:68dvh;object-fit:contain;background:#140a0c}
+.visor__texto{padding:20px 24px 24px}
+.visor__titulo{font:800 clamp(22px,3vw,30px)/1.15 var(--serif);color:var(--guinda);margin:0 0 10px}
+.visor__descripcion{margin:0 0 18px;white-space:pre-line}
+.visor__descripcion:empty{display:none}
+.visor__cerrar{position:sticky;top:10px;float:right;margin:10px 10px -54px 0;width:44px;height:44px;border-radius:999px;border:2px solid var(--oro);background:rgba(43,10,18,.7);color:#fff;font:700 22px/1 var(--sans);cursor:pointer;z-index:2}
+.visor .btn.p{color:#2c2312}
+@media (max-width:760px){.visor__texto{padding:16px 16px 20px}}
+
+/* §9 Formulario: errores, trampa y captcha -------------------------------- */
+.err{margin:-6px 0 0;font-size:14px;color:var(--guinda);font-weight:600}
+.err:empty{display:none}
+.msg--ok{color:var(--txt);font-weight:700}
+.trampa{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.captcha{min-height:78px}
+form[aria-busy="true"] button[type="submit"]{opacity:.6;cursor:progress}
+.escuchanos__texto p{max-width:34em}
+
+/* §10 Noticias: listado y ficha ------------------------------------------- */
+.news a{text-decoration:none;display:block}
+.news a:hover b,.news a:focus-visible b{text-decoration:underline;text-decoration-color:var(--oro);text-underline-offset:3px}
+.news__meta{display:block;font-size:14px;color:var(--muted);margin-top:4px}
+.news__tipo{display:inline-block;font:700 12px var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--guinda);margin-bottom:4px}
+.news__resumen{display:block;margin-top:4px}
+.mas{margin:20px 0 0}
+.mas a{font-weight:700;color:var(--guinda)}
+.cabecera-simple{background:var(--guinda-d);color:var(--on-guinda);padding:48px 0 44px}
+.cabecera-simple h1{font:800 clamp(34px,5.6vw,58px)/1.02 var(--serif);margin:0 0 12px;letter-spacing:-.02em}
+.cabecera-simple p{margin:0;color:#f6e9ec;max-width:40em}
+.cabecera-simple a{color:#f6e9ec}
+.migas{font-size:14px;margin:0 0 14px!important}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:0 0 24px;padding:0}
+.filtros a{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:600;font-size:15px;text-decoration:none;background:var(--card)}
+.filtros a[aria-current="page"]{background:var(--guinda);border-color:var(--guinda);color:#fff}
+.paginas{display:flex;flex-wrap:wrap;gap:8px;margin:24px 0 0}
+.paginas a,.paginas span{border:1px solid var(--line);border-radius:6px;padding:6px 12px;text-decoration:none}
+.paginas [aria-current="page"]{background:var(--guinda);color:#fff;border-color:var(--guinda)}
+.ficha{max-width:760px}
+.ficha__portada{display:block;width:100%;height:auto;border-radius:10px;margin:0 0 24px;background:var(--sec)}
+.ficha__datos{display:flex;flex-wrap:wrap;gap:6px 18px;margin:0 0 20px;padding:12px 16px;border-left:5px solid var(--oro);background:var(--sec);border-radius:6px;font-size:15px}
+.prosa{font-size:18px}
+.prosa h2{font-size:clamp(24px,3.2vw,30px);margin:34px 0 10px}
+.prosa h3{font:800 21px/1.25 var(--serif);margin:26px 0 8px}
+.prosa img{max-width:100%;height:auto;border-radius:8px}
+.prosa blockquote{margin:22px 0;padding:6px 0 6px 18px;border-left:5px solid var(--oro);color:var(--muted)}
+.prosa a{color:var(--guinda)}
+.prosa a.btn{color:#2c2312}
+.prosa figure{margin:24px 0}
+.prosa figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.prosa__accion{margin:22px 0}
+.prosa__accion--centro{text-align:center}
+.prosa__accion--derecha{text-align:right}
+.documentos{list-style:none;padding:0;margin:24px 0 0;display:grid;gap:8px}
+.documentos a{font-weight:700;color:var(--guinda)}
+
+/* §11 Páginas sencillas ---------------------------------------------------- */
+.texto-largo{max-width:760px}
+.texto-largo h2{font-size:clamp(22px,3vw,28px);margin:30px 0 10px}
+.obra{min-height:70vh;display:grid;align-items:center}
+
+/* §10 bis Figuras dentro de una noticia (App\Contenido\Bloques\ImagenBloque) */
+.fig{margin:26px 0}
+.fig__lupa{display:block;width:100%;padding:0;border:0;background:none;cursor:zoom-in}
+.fig__imagen{display:block;width:100%;height:auto;border-radius:8px;background:var(--sec)}
+.fig--centrada{max-width:520px;margin-left:auto;margin-right:auto}
+.fig--izquierda,.fig--derecha{max-width:46%}
+.fig--izquierda{float:left;margin:6px 22px 14px 0}
+.fig--derecha{float:right;margin:6px 0 14px 22px}
+.fig:not(.fig--p-original) .fig__imagen{object-fit:cover}
+.fig--p-16-9 .fig__imagen{aspect-ratio:16/9}
+.fig--p-4-3 .fig__imagen{aspect-ratio:4/3}
+.fig--p-1-1 .fig__imagen{aspect-ratio:1/1}
+.fig--p-3-4 .fig__imagen{aspect-ratio:3/4}
+.fig--entera .fig__imagen{object-fit:contain}
+.fig--e-arriba .fig__imagen{object-position:50% 0}
+.fig--e-abajo .fig__imagen{object-position:50% 100%}
+.fig--e-izquierda .fig__imagen{object-position:0 50%}
+.fig--e-derecha .fig__imagen{object-position:100% 50%}
+.fig figcaption{font-size:14px;color:var(--muted);margin-top:6px}
+.fig__fuente{display:block;font-size:13px;opacity:.85}
+.prosa::after{content:"";display:block;clear:both}
+.btn--linea{background:transparent;color:var(--guinda);border-color:var(--guinda)}
+.prosa a.btn--linea{color:var(--guinda)}
+.prosa__enlace{font-weight:700;color:var(--guinda)}
+@media (max-width:760px){
+  .fig--izquierda,.fig--derecha{float:none;max-width:100%;margin:22px 0}
+}
+
+/* La cita de la burbuja va en su propio elemento (para poder editarla y
+   alinearla): se ve igual que el texto suelto del boceto, no como la firma. */
+.bubble .burbuja__cita{display:inline;font:inherit;margin:0;opacity:1}

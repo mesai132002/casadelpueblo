@@ -1,0 +1,10 @@
+# La Casa del Pueblo — qué pueden leer los buscadores.
+# El panel, la vista previa del borrador y las descargas no son para Google.
+User-agent: *
+Disallow: /admin
+Disallow: /vista-previa
+Disallow: /descargas
+
+# El mapa del sitio vive en /sitemap.xml (routes/web.php → SitemapController).
+# Cuando el dominio esté decidido, se añade aquí la línea completa:
+#   Sitemap: https://<dominio>/sitemap.xml

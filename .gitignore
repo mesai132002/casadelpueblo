@@ -1,0 +1,112 @@
+# ---------------------------------------------------------------------------
+# La Casa del Pueblo — lo que NUNCA entra al repositorio (que es PÚBLICO)
+# ---------------------------------------------------------------------------
+
+# Claves y contraseña de la base. Lo primero de la lista y por algo.
+.env
+.env.backup
+.env.backup-*
+.env.production
+.env.*.local
+
+# DATOS PERSONALES DE TERCEROS: las solicitudes del formulario. Jamás.
+*solicitudes*.csv
+/database/respaldos/solicitudes*
+
+# Las cuentas del panel con su contraseña cifrada. Lo genera
+# `php artisan sitio:servidor --usuarios` y va al servidor por un canal
+# privado, nunca por el repositorio.
+/database/servidor/usuarios.sql
+
+# Lo subido EN EL PANEL DEL SERVIDOR vive allá y nunca entra a git: así un
+# `git pull` del servidor no choca jamás con esos archivos.
+/public/media/servidor/
+
+# El respaldo que deja `sitio:traer-servidor` de lo que había en esta máquina.
+/database/respaldos/antes-de-traer-*.json
+
+# Lo que baja «Descargar datos» del panel del servidor: puede llevar
+# solicitudes (datos personales).
+/casadelpueblo-servidor-*.zip
+/casadelpueblo-servidor-*.sql
+/casadelpueblo-*.sql
+
+# ---------------------------------------------------------------------------
+# Documentos de trabajo: solo en la máquina de quien desarrolla
+# ---------------------------------------------------------------------------
+# El reporte, el brief y el boceto original nombran personas, servidores y
+# borradores: el repositorio es público y no son para mostrarse.
+report_casadelpueblo.md
+CasadlPueblo.md
+La Casa del Pueblo _ Paso de Ovejas.html
+encountered-errors.md
+founderrors.md
+/documentacion/historico/
+
+# Configuración local de herramientas del editor: no va al repositorio.
+.claude/
+.mcp.json
+CLAUDE.md
+CLAUDE.local.md
+*.claude.md
+
+# ---------------------------------------------------------------------------
+# Dependencias y estado de la aplicación
+# ---------------------------------------------------------------------------
+# vendor/ SÍ VIAJA: en el servidor no se corre Composer, así que las
+# dependencias llegan con el `git pull`. Solo se tapa un posible enlace al
+# módulo (un enlace de Windows no sobrevive a git).
+/vendor/casadelpueblo/
+/node_modules
+
+# Restos de medialibrary y de las subidas a medias.
+/storage/media-library
+/public/media/livewire-tmp/
+
+/storage/*.key
+/storage/pail
+/storage/logs
+/storage/framework/cache
+/storage/framework/sessions
+/storage/framework/views
+/storage/framework/testing
+/storage/framework/tmp
+/bootstrap/cache/*.php
+
+# El enlace de `php artisan storage:link`: aquí no se usa (lo subido vive en
+# public/media), pero puede existir en alguna máquina.
+/public/storage
+/public/hot
+
+# Herramientas, editores y sistema.
+/.fleet
+/.idea
+/.nova
+/.phpactor.json
+/.vscode
+/.zed
+.phpunit.result.cache
+.phpunit.cache
+Homestead.json
+Homestead.yaml
+auth.json
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ---------------------------------------------------------------------------
+# Lo que SÍ entra, y conviene decirlo porque sorprende
+# ---------------------------------------------------------------------------
+#   /public/media                       los archivos subidos desde el panel EN
+#                                       LA LAPTOP (las imágenes del carrusel y
+#                                       de las noticias). Apache los sirve tal
+#                                       cual después del `git pull`.
+#   /vendor                             las dependencias de Composer.
+#   /database/servidor/casadelpueblo.sql las tablas y el contenido, listos para
+#                                       importar en el MySQL del servidor.
+#   /database/respaldos/contenido.json  el contenido editable en JSON (la copia
+#                                       que lee sitio:restaurar). Sin datos
+#                                       personales ni contraseñas.
+#   /public/js/filament, /public/css/filament, /public/fonts/filament
+#                                       los archivos del panel ya publicados
+#                                       (el servidor no corre filament:upgrade).

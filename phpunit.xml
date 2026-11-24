@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="vendor/phpunit/phpunit/phpunit.xsd"
+         bootstrap="vendor/autoload.php"
+         colors="true"
+>
+    <testsuites>
+        <testsuite name="Feature">
+            <directory>tests/Feature</directory>
+        </testsuite>
+    </testsuites>
+    <source>
+        <include>
+            <directory>app</directory>
+        </include>
+    </source>
+    <php>
+        <env name="APP_ENV" value="testing"/>
+        <env name="APP_MAINTENANCE_DRIVER" value="file"/>
+        <env name="BCRYPT_ROUNDS" value="4"/>
+        <env name="BROADCAST_CONNECTION" value="null"/>
+        <env name="CACHE_STORE" value="array"/>
+        <!--
+            Las pruebas corren contra MySQL, el mismo motor que el servidor, y
+            no contra SQLite en memoria.
+
+            No es purismo: una prueba que pasa sobre un motor distinto del de
+            producción da una confianza que no se ha ganado. Este proyecto ya
+            pagó esa factura al revés —el respaldo era SQL de PostgreSQL y las
+            pruebas lo daban por bueno— y por eso el motor de las pruebas es el
+            de producción.
+
+            La base casadelpueblo_test se crea una vez:
+                CREATE DATABASE casadelpueblo_test
+                  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+                GRANT ALL PRIVILEGES ON casadelpueblo_test.* TO 'casadelpueblo'@'127.0.0.1';
+        -->
+        <env name="DB_CONNECTION" value="mysql"/>
+        <env name="DB_DATABASE" value="casadelpueblo_test"/>
+        <env name="DB_URL" value=""/>
+        <!-- El sitio abierto: si no, todas las rutas caen en el aviso de obra. -->
+        <env name="SITIO_EN_CONSTRUCCION" value="false"/>
+        <env name="CSP_ENABLED" value="false"/>
+        <!--
+            EL CAPTCHA, APAGADO PARA TODA LA SUITE.
+
+            Hace falta decirlo aquí explícitamente: las pruebas SÍ leen el .env,
+            y en la máquina de quien desarrolla ese .env tiene llaves de verdad.
+            Sin esta línea, `FormulariosTest` y `SeguridadFormularioTest`
+            empezarían a fallar en local y a pasar en integración continua, que es
+            la peor forma de fallar que hay.
+
+            Y tampoco se querría lo contrario: una prueba que llama de verdad a
+            Google es lenta, necesita red, y falla por cosas que no son el código.
+
+            LAS PRUEBAS DEL CAPTCHA LO ENCIENDEN ELLAS MISMAS, con `config([...])`
+            y `Http::fake()`, que es lo que permite comprobar las dos respuestas
+            del proveedor sin salir a internet. Ver CaptchaTest.
+        -->
+        <env name="CAPTCHA_PROVEEDOR" value=""/>
+        <env name="MAIL_MAILER" value="array"/>
+        <env name="QUEUE_CONNECTION" value="sync"/>
+        <env name="SESSION_DRIVER" value="array"/>
+        <env name="PULSE_ENABLED" value="false"/>
+        <env name="TELESCOPE_ENABLED" value="false"/>
+        <env name="NIGHTWATCH_ENABLED" value="false"/>
+    </php>
+</phpunit>

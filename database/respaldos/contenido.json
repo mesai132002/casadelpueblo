@@ -1,0 +1,188 @@
+{
+    "formato": 2,
+    "aviso": "Respaldo del contenido de La Casa del Pueblo. Lo genera «php artisan sitio:respaldar» y lo restaura «php artisan sitio:restaurar». NO contiene la tabla solicitudes (datos personales) ni users (contraseñas). Las filas viajan como datos, no como SQL.",
+    "generado_en": "2026-11-24 11:27:41",
+    "zona": "America/Mexico_City",
+    "motor": "mysql",
+    "orden": [
+        "sitios",
+        "versiones_contenido",
+        "contenidos_sitio",
+        "tipos_publicacion",
+        "publicaciones",
+        "diapositivas",
+        "media"
+    ],
+    "tablas": {
+        "sitios": [
+            {
+                "id": 1,
+                "nombre": "La Casa del Pueblo",
+                "slug": "casadelpueblo",
+                "clave": "casadelpueblo",
+                "dominio": null,
+                "activo": true,
+                "ajustes": null,
+                "created_at": "2026-11-23 15:40:54",
+                "updated_at": "2026-11-23 15:40:54"
+            }
+        ],
+        "versiones_contenido": [
+            {
+                "id": 1,
+                "sitio_id": 1,
+                "etiqueta": null,
+                "estado": "draft",
+                "created_at": "2026-11-23 15:40:54",
+                "updated_at": "2026-11-23 15:40:54"
+            }
+        ],
+        "contenidos_sitio": [],
+        "tipos_publicacion": [
+            {
+                "id": 1,
+                "clave": "noticia",
+                "nombre": "Noticia",
+                "orden": 1,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 2,
+                "clave": "encuentro",
+                "nombre": "Encuentro comunitario",
+                "orden": 2,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 3,
+                "clave": "jornada",
+                "nombre": "Jornada informativa",
+                "orden": 3,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 4,
+                "clave": "reunion",
+                "nombre": "Reunión vecinal",
+                "orden": 4,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 5,
+                "clave": "gestion",
+                "nombre": "Seguimiento de gestiones",
+                "orden": 5,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            }
+        ],
+        "publicaciones": [
+            {
+                "id": 1,
+                "titulo": "Próximo encuentro comunitario",
+                "slug": "proximo-encuentro-comunitario",
+                "slugs_anteriores": null,
+                "atajo": null,
+                "titulo_seo": null,
+                "resumen": "Muy pronto anunciaremos la fecha, la localidad y el tema del próximo encuentro con las familias.",
+                "cuerpo": "<p>Los encuentros comunitarios son un espacio para escuchar a las familias de cada localidad, conocer sus propuestas y dar seguimiento a lo que nos plantean.</p><p>Aquí publicaremos la fecha, el lugar y el tema del próximo encuentro.</p>",
+                "tipo": "encuentro",
+                "fecha_actividad": null,
+                "lugar": null,
+                "estado": "publicada",
+                "publicada_en": "2026-11-23 15:30:55",
+                "creado_por": null,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 2,
+                "titulo": "Jornada informativa",
+                "slug": "jornada-informativa",
+                "slugs_anteriores": null,
+                "atajo": null,
+                "titulo_seo": null,
+                "resumen": "Información y orientación sobre programas y servicios: requisitos oficiales y la instancia que corresponde.",
+                "cuerpo": "<p>En las jornadas informativas compartimos los requisitos oficiales de programas y servicios, y orientamos sobre la instancia que tiene las facultades para atender cada caso.</p>",
+                "tipo": "jornada",
+                "fecha_actividad": null,
+                "lugar": null,
+                "estado": "publicada",
+                "publicada_en": "2026-11-23 15:31:55",
+                "creado_por": null,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 3,
+                "titulo": "Seguimiento de gestiones",
+                "slug": "seguimiento-de-gestiones",
+                "slugs_anteriores": null,
+                "atajo": null,
+                "titulo_seo": null,
+                "resumen": "Un resumen de las solicitudes recibidas y del seguimiento que les damos.",
+                "cuerpo": "<p>Cada solicitud que llega a La Casa del Pueblo recibe seguimiento. En esta sección compartiremos un resumen de lo atendido.</p>",
+                "tipo": "gestion",
+                "fecha_actividad": null,
+                "lugar": null,
+                "estado": "publicada",
+                "publicada_en": "2026-11-23 15:32:55",
+                "creado_por": null,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            }
+        ],
+        "diapositivas": [
+            {
+                "id": 1,
+                "titulo": "Aquí tu voz cuenta",
+                "descripcion": "Imagen de ejemplo. Sustitúyela por una foto de La Casa del Pueblo en el panel → Carrusel.\n\nEl botón de abajo lleva a una sección de esta misma página.",
+                "imagen": "carrusel/muestra-1.svg",
+                "texto_alternativo": null,
+                "destino_tipo": "seccion",
+                "destino_valor": "atencion-ciudadana",
+                "destino_rotulo": "¿Cómo podemos orientarte?",
+                "nueva_pestana": false,
+                "activa": true,
+                "orden": 1,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 2,
+                "titulo": "Encuentros en nuestras comunidades",
+                "descripcion": "Imagen de ejemplo. El botón de abajo lleva a una noticia o actividad.",
+                "imagen": "carrusel/muestra-2.svg",
+                "texto_alternativo": null,
+                "destino_tipo": "noticia",
+                "destino_valor": "1",
+                "destino_rotulo": null,
+                "nueva_pestana": false,
+                "activa": true,
+                "orden": 2,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            },
+            {
+                "id": 3,
+                "titulo": "Paso de Ovejas se construye entre todas y todos",
+                "descripcion": "Imagen de ejemplo, sin botón.",
+                "imagen": "carrusel/muestra-3.svg",
+                "texto_alternativo": null,
+                "destino_tipo": "ninguno",
+                "destino_valor": null,
+                "destino_rotulo": null,
+                "nueva_pestana": false,
+                "activa": true,
+                "orden": 3,
+                "created_at": "2026-11-23 15:40:55",
+                "updated_at": "2026-11-23 15:40:55"
+            }
+        ],
+        "media": []
+    }
+}

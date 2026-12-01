@@ -2,6 +2,7 @@
 
 namespace App\Respaldo;
 
+use App\Console\Commands\RespaldarContenido;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Str;
@@ -152,7 +153,7 @@ class DescargaDelServidor
             'descargado_en' => now()->toDateTimeString(),
             'desde' => (string) config('app.url'),
             'entorno' => (string) config('app.env'),
-            'zona' => EscritorSql::zonaHoraria(),
+            'zona' => (string) config('app.timezone'),
             'con_solicitudes' => $conPersonales,
             'tablas' => $tablas,
             'archivos' => $archivos,
@@ -245,7 +246,6 @@ class DescargaDelServidor
     {
         $archivo = fopen($ruta, 'wb');
         $sql = new EscritorSql($archivo);
-        $zona = EscritorSql::zonaHoraria();
 
         // La primera línea es la firma que comprueba `sitio:traer-servidor`, y
         // las tres siguientes, lo que diría el manifiesto de un .zip.
@@ -255,18 +255,30 @@ class DescargaDelServidor
         $sql->escribe('-- con_solicitudes: '.($conPersonales ? 'si' : 'no')."\n");
         $sql->escribe("-- SOLO DATOS: vacía cada tabla y la vuelve a llenar. No toca la estructura.\n");
         $sql->escribe("-- Se carga con  php artisan sitio:traer-servidor archivo  (o importándolo a mano en la base local).\n\n");
-        $sql->escribe("SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS = 0;\nSET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';\n");
+        $sql->escribe("SET client_encoding = 'UTF8';\n");
 
-        if ($zona !== '') {
-            $sql->escribe("SET time_zone = '".addslashes($zona)."';\n");
+        /*
+         * POSTGRESQL (2026-11-30): las claves ajenas no se pueden apagar sin
+         * ser superusuario. Así que se vacía al revés (las que cuelgan de otra,
+         * primero) y se llena al derecho, en el orden de RespaldarContenido::
+         * TABLAS; las demás (solicitudes…) no cuelgan de nadie y van al final.
+         * `creado_por` apunta a `users`, que no viaja: va vacío.
+         */
+        $orden = array_values(array_unique(array_merge(
+            array_values(array_intersect(RespaldarContenido::TABLAS, $tablas)),
+            $tablas,
+        )));
+
+        foreach (array_reverse($orden) as $tabla) {
+            $sql->escribe('DELETE FROM '.EscritorSql::nombre($tabla).";\n");
         }
 
-        foreach ($tablas as $tabla) {
-            $sql->escribe("\n-- {$tabla}\nDELETE FROM `{$tabla}`;\n");
-            $sql->filasDe($tabla);
+        foreach ($orden as $tabla) {
+            $sql->escribe("\n-- {$tabla}\n");
+            $sql->filasDe($tabla, null, $tabla === 'publicaciones' ? ['creado_por'] : []);
+            $sql->contadorDe($tabla);
         }
 
-        $sql->escribe("\nSET FOREIGN_KEY_CHECKS = 1;\n");
         fclose($archivo);
     }
 

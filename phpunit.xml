@@ -21,22 +21,25 @@
         <env name="BROADCAST_CONNECTION" value="null"/>
         <env name="CACHE_STORE" value="array"/>
         <!--
-            Las pruebas corren contra MySQL, el mismo motor que el servidor, y
-            no contra SQLite en memoria.
+            Las pruebas corren contra PostgreSQL, el mismo motor que el sitio
+            (2026-11-30: solo PostgreSQL), y no contra SQLite en memoria: una
+            prueba que pasa sobre un motor distinto del de producción da una
+            confianza que no se ha ganado.
 
-            No es purismo: una prueba que pasa sobre un motor distinto del de
-            producción da una confianza que no se ha ganado. Este proyecto ya
-            pagó esa factura al revés —el respaldo era SQL de PostgreSQL y las
-            pruebas lo daban por bueno— y por eso el motor de las pruebas es el
-            de producción.
+            SIEMPRE EN LA LAPTOP (127.0.0.1) Y EN SU PROPIA BASE: las pruebas
+            borran y rehacen todas las tablas, así que NUNCA deben tocar la
+            base compartida del servidor. Por eso aquí se fuerzan el host y
+            la base, aunque el .env apunte al servidor.
 
-            La base casadelpueblo_test se crea una vez:
-                CREATE DATABASE casadelpueblo_test
-                  CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-                GRANT ALL PRIVILEGES ON casadelpueblo_test.* TO 'casadelpueblo'@'127.0.0.1';
+            El usuario y la contraseña de esa base local salen de .env.testing
+            (copia del .env con DB_USERNAME y DB_PASSWORD de tu PostgreSQL
+            local; no va en git). La base se crea una vez, en la laptop:
+                psql -U postgres -c "CREATE DATABASE casadelpueblo_test ENCODING 'UTF8' TEMPLATE template0;"
         -->
-        <env name="DB_CONNECTION" value="mysql"/>
-        <env name="DB_DATABASE" value="casadelpueblo_test"/>
+        <env name="DB_CONNECTION" value="pgsql" force="true"/>
+        <env name="DB_HOST" value="127.0.0.1" force="true"/>
+        <env name="DB_PORT" value="5432" force="true"/>
+        <env name="DB_DATABASE" value="casadelpueblo_test" force="true"/>
         <env name="DB_URL" value=""/>
         <!-- El sitio abierto: si no, todas las rutas caen en el aviso de obra. -->
         <env name="SITIO_EN_CONSTRUCCION" value="false"/>

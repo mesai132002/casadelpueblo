@@ -1,5 +1,5 @@
 -- ===========================================================================
--- Cambios escritos a mano para las TABLAS DEL SERVIDOR
+-- Cambios escritos a mano para las TABLAS DEL SERVIDOR (PostgreSQL)
 -- ===========================================================================
 -- `php artisan sitio:servidor` pega este archivo al final de
 -- database/servidor/casadelpueblo.sql.
@@ -8,14 +8,11 @@
 -- se CREAN si faltan: nunca se borran, porque tienen datos que nacen allá
 -- (las cuentas, las solicitudes del formulario). Por eso, si una migración
 -- les añade una columna, el ALTER TABLE tiene que escribirse AQUÍ, y de
--- forma que se pueda importar dos veces: preguntando antes a
--- information_schema si la columna ya existe. Ejemplo:
+-- forma que se pueda importar dos veces. En PostgreSQL basta con
+-- IF NOT EXISTS. Ejemplo:
 --
---   SET @falta := (SELECT COUNT(*) = 0 FROM information_schema.COLUMNS
---                  WHERE TABLE_SCHEMA = DATABASE()
---                    AND TABLE_NAME = 'solicitudes' AND COLUMN_NAME = 'canal');
---   SET @sql := IF(@falta, 'ALTER TABLE `solicitudes` ADD `canal` VARCHAR(40) NULL', 'SELECT 1');
---   PREPARE p FROM @sql; EXECUTE p; DEALLOCATE PREPARE p;
+--   ALTER TABLE "solicitudes" ADD COLUMN IF NOT EXISTS "canal" varchar(40) NULL;
 --
--- Hoy no hay ninguno: las tablas nacen ya completas (2026-11-23).
+-- Hoy no hay ninguno: las tablas nacen ya completas (2026-11-30, el paso a
+-- PostgreSQL).
 -- ===========================================================================

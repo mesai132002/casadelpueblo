@@ -41,6 +41,7 @@ class ContentSchema
     public static function fields(): array
     {
         $aMano = array_merge(
+            self::camposDeLaPortada(),
             self::camposDeDatos(),
             self::camposGenerales(),
         );
@@ -55,6 +56,27 @@ class ContentSchema
     public static function esDato(array $campo): bool
     {
         return str_starts_with((string) ($campo['key'] ?? ''), self::PREFIJO_DE_DATOS);
+    }
+
+    /**
+     * Dos textos de la portada que la plantilla PARTE antes de pintarlos, así
+     * que el escáner no los ve (inicio.blade.php los lee con microsite_plain):
+     *
+     *   · el titular grande: su última palabra lleva el subrayado dorado;
+     *   · las palabras clave: cada una, separada por «·», es una pieza.
+     *
+     * Van primero para que el titular encabece la pestaña «Portada».
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    private static function camposDeLaPortada(): array
+    {
+        $grupo = 'Portada · Inicio';
+
+        return [
+            self::texto('inicio.hero.titulo', 'Aquí tu voz cuenta.', $grupo, 'Titular grande (la última palabra va subrayada en dorado)'),
+            self::plano('inicio.hero.palabras', 'Escucha · Orientación · Comunidad · Gestión', $grupo, 'Palabras clave debajo de la portada (sepáralas con «·»)'),
+        ];
     }
 
     /**
@@ -167,6 +189,23 @@ class ContentSchema
             'label' => $etiqueta,
             'type' => 'lista',
             'default' => implode("\n", $defecto),
+        ];
+    }
+
+    /**
+     * Texto de una línea, como un @msText del blade (lleva su alineación).
+     *
+     * @return array<string, mixed>
+     */
+    private static function texto(string $clave, string $defecto, string $grupo, string $etiqueta): array
+    {
+        return [
+            'key' => $clave,
+            'page' => explode('.', $clave)[0],
+            'group' => $grupo,
+            'label' => $etiqueta,
+            'type' => 'text',
+            'default' => $defecto,
         ];
     }
 

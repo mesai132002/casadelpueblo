@@ -6,8 +6,9 @@
         fig--e-{encuadre}   centro · arriba · abajo · izquierda · derecha
         fig--entera         dentro de la forma sin cortar
 
-    Estilos: casadelpueblo.css §10 («Figuras»). La imagen ampliable abre el
-    mismo visor que el carrusel (casadelpueblo.js, data-zoom). El HTML pasa
+    Estilos: casadelpueblo.css §14 («El cuerpo de una noticia»). La imagen
+    ampliable abre el mismo visor que el carrusel (casadelpueblo.js §4,
+    data-zoom). El HTML pasa
     después por el saneado de App\Contenido\CuerpoRico.
 --}}
 <figure class="fig fig--{{ $colocacion }} fig--p-{{ $proporcion }} fig--e-{{ $encuadre }}@if ($entera) fig--entera @endif">

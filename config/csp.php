@@ -105,8 +105,8 @@ return [
         // Estilos: los del módulo y el bloque en línea que emite la paleta.
         'style-src' => ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com'],
 
-        // Tipografías: las del boceto (Fraunces y Nunito Sans) llegan de Google
-        // Fonts. Pendiente: servirlas desde el propio sitio y quitar esto.
+        // Tipografías: las del diseño (Alegreya y Atkinson Hyperlegible) llegan
+        // de Google Fonts. Pendiente: servirlas desde el propio sitio y quitar esto.
         'font-src' => ["'self'", 'data:', 'https://fonts.gstatic.com'],
 
         // Imágenes: las del módulo, las subidas y las incrustadas en base64.

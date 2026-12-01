@@ -59,6 +59,46 @@ $rutasDeContenidoEnVistaPrevia = function (): void {
 Route::name('sitio.')->group($enConstruccion ? $rutasDeObra : $rutasDelSitio);
 
 /*
+ * EL LABORATORIO DE DISEÑO — página de trabajo, NO del sitio (con la puerta
+ * cerrada: solo con sesión del panel).
+ *
+ * Enseña la portada con otro diseño (mismos colores y mismos textos, otras
+ * letras y otra organización), sección por sección y con varias propuestas
+ * para cada una, para elegir antes de tocar la portada de verdad.
+ *
+ * AISLADO DEL SITIO:
+ *   · SOLO CON SESIÓN DEL PANEL (SitioController::laboratorio): sin sesión,
+ *     al login de /admin y de vuelta aquí. Ningún visitante la ve.
+ *   · Fuera del interruptor de obra a propósito: se puede revisar con el sitio
+ *     cerrado al público.
+ *   · Su propia hoja y su propio guion (laboratorio.css / laboratorio.js); NO
+ *     carga casadelpueblo.css, y el sitio no carga los suyos.
+ *   · No declara textos editables (lee los de la portada por su clave) y su
+ *     formulario no envía nada.
+ *   · noindex, y no está en el menú del sitio ni en el sitemap.
+ *
+ * Se llega desde el panel: menú → «Laboratorio de diseño» (AdminPanelProvider).
+ *
+ * BORRARLO EL DÍA QUE SOBRE: esta línea, SitioController::laboratorio(), la
+ * vista laboratorio.blade.php y su carpeta laboratorio/, laboratorio.css,
+ * laboratorio.js, la entrada del panel y tests/Feature/LaboratorioTest.php.
+ */
+Route::get('/experimentar-diseno', [SitioController::class, 'laboratorio'])->name('sitio.laboratorio');
+
+/*
+ * LA MUESTRA DEL NUEVO DISEÑO: la portada entera con lo elegido en el
+ * laboratorio, a todo el ancho (como se verá de verdad). La misma puerta y el
+ * mismo aislamiento que el laboratorio; se borra con él (más su vista
+ * laboratorio-muestra.blade.php y SitioController::muestra()).
+ */
+Route::get('/experimentar-diseno/muestra', [SitioController::class, 'muestra'])->name('sitio.laboratorio.muestra');
+// Y las noticias con el nuevo diseño: el listado y la ficha de una.
+Route::get('/experimentar-diseno/muestra/noticias', [SitioController::class, 'muestraNoticias'])->name('sitio.laboratorio.muestra.noticias');
+Route::get('/experimentar-diseno/muestra/noticias/{slug}', [SitioController::class, 'muestraNoticia'])
+    ->where('slug', '[a-z0-9-]+')
+    ->name('sitio.laboratorio.muestra.noticia');
+
+/*
  * La vista previa: misma definición, dirección distinta.
  *
  *   MicrositePreviewGate   la primera entrada llega por el enlace firmado que

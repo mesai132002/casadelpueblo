@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AtajoController;
 use App\Http\Controllers\DescargaController;
+use App\Http\Controllers\MedioController;
 use App\Http\Controllers\ModuleAssetController;
 use App\Http\Controllers\PublicacionController;
 use App\Http\Controllers\SitemapController;
@@ -36,6 +37,17 @@ Route::get('/module-assets/{modulo}/{ruta}', [ModuleAssetController::class, 'sho
     ->where('ruta', '.*')
     ->middleware('throttle:assets')
     ->name('module-assets');
+
+/*
+ * Las imágenes y los PDF subidos en el panel: viven en la tabla `archivos`
+ * (disco `public`, App\Archivos\DiscoEnLaBase) y se sirven desde aquí. La
+ * dirección la escribe Storage::url() con la subcarpeta de APP_URL delante.
+ * Fuera del interruptor de obra: el aviso de obra también puede llevar imagen.
+ */
+Route::get('/media/{ruta}', MedioController::class)
+    ->where('ruta', '.*')
+    ->middleware('throttle:assets')
+    ->name('media');
 
 Route::middleware(['throttle:publico', $resolutor])
     ->group(function () use ($enConstruccion): void {

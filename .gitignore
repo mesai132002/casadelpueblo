@@ -7,6 +7,7 @@
 .env.backup
 .env.backup-*
 .env.production
+.env.testing
 .env.*.local
 
 # DATOS PERSONALES DE TERCEROS: las solicitudes del formulario. Jamás.

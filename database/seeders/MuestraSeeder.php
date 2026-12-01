@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Diapositiva;
 use App\Models\Publicacion;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Facades\Storage;
 
 /**
  * EL CONTENIDO DE MUESTRA: lo justo para que la primera etapa se vea como el
@@ -13,7 +14,9 @@ use Illuminate\Database\Seeder;
  *   · Las TRES entradas de «Noticias y actividades» del boceto, publicadas,
  *     con un texto neutro en lugar de los corchetes («[Fecha…]»).
  *   · TRES IMÁGENES DE EJEMPLO en el carrusel (dibujos sencillos con los
- *     colores del sitio, en public/media/carrusel/muestra-*.svg), cada una con
+ *     colores del sitio). Sus originales están en database/muestras/carrusel
+ *     y se copian al disco `public` —la tabla `archivos`, desde el
+ *     2026-11-30— como carrusel/muestra-*.svg. Cada una con
  *     un destino distinto para enseñar lo que hace el botón: una sección, una
  *     noticia y ninguno.
  *
@@ -94,6 +97,17 @@ class MuestraSeeder extends Seeder
                 'destino_rotulo' => null,
             ],
         ];
+
+        // Los dibujos, al disco público (la tabla `archivos`), si no están ya.
+        $disco = Storage::disk('public');
+
+        foreach ($diapositivas as $datos) {
+            $origen = database_path('muestras/'.$datos['imagen']);
+
+            if (is_file($origen) && ! $disco->exists($datos['imagen'])) {
+                $disco->put($datos['imagen'], (string) file_get_contents($origen), ['mimetype' => 'image/svg+xml']);
+            }
+        }
 
         foreach ($diapositivas as $i => $datos) {
             Diapositiva::create([...$datos, 'activa' => true, 'orden' => $i + 1]);

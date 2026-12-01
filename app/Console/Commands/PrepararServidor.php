@@ -5,10 +5,12 @@ namespace App\Console\Commands;
 use App\Respaldo\ArchivosHuerfanos;
 use App\Respaldo\DescargaDelServidor;
 use App\Respaldo\EscritorSql;
+use App\Respaldo\EsquemaSql;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 /**
@@ -23,12 +25,20 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
  * acordada con quien lo administra es que ahí solo se hacen DOS cosas:
  *
  *   1. `git pull`
- *   2. importar este .sql en la base (phpMyAdmin → Importar, o `mysql < …`)
+ *   2. importar este .sql en la base (`psql … -f database/servidor/casadelpueblo.sql`)
+ *
+ * SOLO POSTGRESQL (2026-11-30). La estructura sale de las migraciones
+ * (App\Respaldo\EsquemaSql, en modo «pretend»); las filas, de esta base. Todo
+ * va dentro de una transacción: si algo falla, la base queda como estaba.
+ * Hoy la laptop y el servidor de pruebas COMPARTEN la misma base,
+ * así que este archivo sirve para CREARLA la primera vez (o para rehacerla, o
+ * para un servidor con su propia base).
  *
  * Nada de `php artisan migrate`, ni `db:seed`, ni `storage:link`, ni
  * `config:cache`. Así que todo lo que esos comandos hacían en el servidor lo
  * tiene que traer el repositorio ya hecho: vendor/ (las dependencias), las
- * imágenes en public/media, y este archivo con las tablas y el contenido.
+ * y este archivo con las tablas y el contenido (las imágenes incluidas: viven
+ * en la tabla `archivos` desde el 2026-11-30).
  *
  * EL MISMO ARCHIVO SIRVE CON LA BASE VACÍA Y CON LA BASE LLENA. Si quien
  * administra el servidor borra la base entera y la vuelve a crear vacía, el
@@ -81,7 +91,7 @@ class PrepararServidor extends Command
         {--usuarios : Además escribe database/servidor/usuarios.sql con las cuentas del panel (NO viaja en git)}
         {--destino= : Carpeta de salida (por defecto database/servidor)}';
 
-    protected $description = 'Genera database/servidor/casadelpueblo.sql (tablas + contenido, MySQL) y revisa que el repositorio esté listo para el servidor';
+    protected $description = 'Genera database/servidor/casadelpueblo.sql (tablas + contenido, PostgreSQL) y revisa que el repositorio esté listo para el servidor';
 
     /**
      * Las tablas que pertenecen al servidor: se crean si faltan y su contenido
@@ -106,8 +116,8 @@ class PrepararServidor extends Command
 
     public function handle(): int
     {
-        if (! in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
-            $this->error('Este comando solo sabe escribir SQL de MySQL/MariaDB, y esta base es '.DB::getDriverName().'.');
+        if (DB::getDriverName() !== 'pgsql') {
+            $this->error('Este comando solo sabe escribir SQL de PostgreSQL, y esta base es '.DB::getDriverName().'.');
 
             return self::FAILURE;
         }
@@ -153,7 +163,13 @@ class PrepararServidor extends Command
         }
 
         $ruta = $carpeta.DIRECTORY_SEPARATOR.'casadelpueblo.sql';
-        $filas = $this->escribeVolcado($ruta, $deContenido, $delServidor);
+        $esquema = EsquemaSql::porTabla();
+
+        foreach (array_diff(array_merge($deContenido, $delServidor), array_keys($esquema), ['migrations']) as $tabla) {
+            $this->warn("La tabla {$tabla} está en la base pero ninguna migración la crea: no viaja en el .sql.");
+        }
+
+        $filas = $this->escribeVolcado($ruta, $deContenido, $delServidor, $esquema);
 
         $this->info(sprintf('Escrito %s: %d tablas de contenido (%d filas) y %d del servidor.', $ruta, count($deContenido), $filas, count($delServidor)));
 
@@ -168,7 +184,7 @@ class PrepararServidor extends Command
 
         $this->newLine();
         $this->line('Siguiente:  git add . && git commit -m "…" && git push (a los dos remotos)');
-        $this->line('En el servidor:  git pull  y después importar database/servidor/casadelpueblo.sql');
+        $this->line('En el servidor:  git pull  y después  psql -h HOST -U USUARIO -d BASE -v ON_ERROR_STOP=1 -f database/servidor/casadelpueblo.sql');
 
         return $problemas === 0 ? self::SUCCESS : self::FAILURE;
     }
@@ -176,77 +192,101 @@ class PrepararServidor extends Command
     /**
      * @param  array<int, string>  $deContenido
      * @param  array<int, string>  $delServidor
+     * @param  array<string, array{crea: array<int, string>, ajenas: array<int, string>}>  $esquema
      */
-    private function escribeVolcado(string $ruta, array $deContenido, array $delServidor): int
+    private function escribeVolcado(string $ruta, array $deContenido, array $delServidor, array $esquema): int
     {
         $archivo = fopen($ruta, 'wb');
         $sql = new EscritorSql($archivo);
-        $zona = EscritorSql::zonaHoraria();
 
         $sql->escribe(<<<SQL
         -- ===========================================================================
-        -- La Casa del Pueblo — base de datos para el servidor (MySQL / MariaDB)
+        -- La Casa del Pueblo — base de datos para el servidor (PostgreSQL)
         -- ===========================================================================
         -- Generado: {$this->ahora()} con «php artisan sitio:servidor». NO SE EDITA A
-        -- MANO: se vuelve a generar en la máquina de desarrollo antes de cada push.
+        -- MANO: se vuelve a generar en la máquina de desarrollo.
         --
-        -- CÓMO SE USA EN EL SERVIDOR, después de `git pull`:
-        --   phpMyAdmin → la base del sitio → Importar → este archivo → Continuar
-        --   o bien:  mysql -u USUARIO -p BASE < database/servidor/casadelpueblo.sql
+        -- CÓMO SE USA (con la base ya creada, vacía o en uso):
+        --   psql -h SERVIDOR -U USUARIO -d BASE -v ON_ERROR_STOP=1 -f database/servidor/casadelpueblo.sql
         --
         -- SIRVE IGUAL CON LA BASE VACÍA (recién creada) QUE CON LA BASE EN USO:
-        --   · Tablas de contenido y `migrations`: las BORRA y las vuelve a crear con
-        --     las filas de la máquina de desarrollo (que antes trajo lo corregido en
-        --     el panel del servidor con «Descargar datos»).
-        --   · `users`, `solicitudes`, sesiones y colas: solo las CREA SI FALTAN. Nunca
-        --     borra cuentas ni las solicitudes que llegaron por el formulario.
+        --   · Tablas de contenido (textos, noticias, carrusel, las IMÁGENES de la
+        --     tabla `archivos`) y `migrations`: las BORRA y las vuelve a crear con
+        --     las filas de la máquina de desarrollo.
+        --   · `users`, `solicitudes`, sesiones y colas: solo las CREA SI FALTAN.
+        --     Nunca borra cuentas ni las solicitudes que llegaron por el formulario.
         --   · Vacía la caché, para que el sitio enseñe el contenido nuevo al momento.
         --
+        -- Todo va en UNA transacción: si algo falla, la base queda como estaba.
         -- Se puede importar las veces que haga falta: el resultado es el mismo.
         -- ===========================================================================
 
-        SET NAMES utf8mb4;
-        SET FOREIGN_KEY_CHECKS = 0;
-        SET UNIQUE_CHECKS = 0;
-        SET SQL_MODE = 'NO_AUTO_VALUE_ON_ZERO';
+        BEGIN;
+        SET client_encoding = 'UTF8';
+        SET client_min_messages = warning;
+
 
         SQL);
-
-        /*
-         * LA MISMA ZONA HORARIA QUE LA SESIÓN QUE LEYÓ LOS DATOS. Las columnas
-         * TIMESTAMP de MySQL se guardan convertidas a UTC con la zona de la
-         * sesión: leídas aquí con -06:00 y escritas allá con la zona del
-         * servidor, todas las fechas se moverían horas, sin ningún error.
-         */
-        if ($zona !== '') {
-            $sql->escribe("SET time_zone = '".addslashes($zona)."';\n\n");
-        } else {
-            $this->warn('DB_TIMEZONE está vacía: el .sql no fija la zona horaria y las fechas pueden moverse al importar.');
-        }
 
         $sql->escribe("-- ---------------------------------------------------------------------------\n");
         $sql->escribe("-- 1. Tablas del servidor: se crean si faltan y su contenido no se toca\n");
         $sql->escribe("-- ---------------------------------------------------------------------------\n\n");
 
-        foreach ($delServidor as $tabla) {
-            $sql->escribe(preg_replace('/^CREATE TABLE /', 'CREATE TABLE IF NOT EXISTS ', $sql->creacionDe($tabla), 1).";\n\n");
+        foreach ($this->enOrden($delServidor, $esquema) as $tabla) {
+            $sentencias = array_merge($esquema[$tabla]['crea'], $esquema[$tabla]['ajenas']);
+            $sql->escribe("DO \$\$\nBEGIN\n  IF to_regclass('".EscritorSql::nombre($tabla)."') IS NULL THEN\n");
+
+            foreach ($sentencias as $sentencia) {
+                $sql->escribe('    '.$sentencia.";\n");
+            }
+
+            $sql->escribe("  END IF;\nEND \$\$;\n\n");
         }
 
         foreach (array_intersect(self::VACIAR, $delServidor) as $tabla) {
-            $sql->escribe("DELETE FROM `{$tabla}`;\n");
+            $sql->escribe('DELETE FROM '.EscritorSql::nombre($tabla).";\n");
         }
 
         $sql->escribe("\n-- ---------------------------------------------------------------------------\n");
         $sql->escribe("-- 2. Tablas de contenido: se sustituyen enteras\n");
-        $sql->escribe("-- ---------------------------------------------------------------------------\n");
+        $sql->escribe("-- ---------------------------------------------------------------------------\n\n");
 
+        foreach (array_reverse($deContenido) as $tabla) {
+            $sql->escribe('DROP TABLE IF EXISTS '.EscritorSql::nombre($tabla)." CASCADE;\n");
+        }
+
+        $sql->escribe("\n".EsquemaSql::tablaDeMigraciones().";\n");
+
+        foreach ($this->enOrden(array_diff($deContenido, ['migrations']), $esquema) as $tabla) {
+            $sql->escribe("\n-- {$tabla}\n");
+
+            foreach ($esquema[$tabla]['crea'] as $sentencia) {
+                $sql->escribe($sentencia.";\n");
+            }
+        }
+
+        $sql->escribe("\n-- Las filas\n");
         $total = 0;
 
         foreach ($deContenido as $tabla) {
             $sql->escribe("\n-- {$tabla}\n");
-            $sql->escribe("DROP TABLE IF EXISTS `{$tabla}`;\n");
-            $sql->escribe($sql->creacionDe($tabla).";\n");
             $total += $sql->filasDe($tabla);
+            $sql->contadorDe($tabla);
+        }
+
+        /*
+         * LAS CLAVES AJENAS, AL FINAL, con los datos ya dentro. Las que apuntan
+         * a una tabla del servidor (`publicaciones.creado_por` → `users`) van
+         * NOT VALID: la base de destino puede no tener (todavía) esas cuentas;
+         * las filas que llegan no se comprueban, las que se creen después sí.
+         */
+        $sql->escribe("\n-- Las claves ajenas de las tablas de contenido\n");
+
+        foreach ($this->enOrden(array_diff($deContenido, ['migrations']), $esquema) as $tabla) {
+            foreach ($esquema[$tabla]['ajenas'] as $sentencia) {
+                $haciaElServidor = in_array(EsquemaSql::referenciaDe($sentencia), $delServidor, true);
+                $sql->escribe($sentencia.($haciaElServidor ? ' NOT VALID' : '').";\n");
+            }
         }
 
         $manuales = database_path('servidor/cambios-tablas-servidor.sql');
@@ -259,11 +299,24 @@ class PrepararServidor extends Command
             $sql->escribe(rtrim((string) file_get_contents($manuales))."\n");
         }
 
-        $sql->escribe("\nSET FOREIGN_KEY_CHECKS = 1;\nSET UNIQUE_CHECKS = 1;\n");
+        $sql->escribe("\nCOMMIT;\n");
 
         fclose($archivo);
 
         return $total;
+    }
+
+    /**
+     * Las tablas pedidas que tienen estructura en las migraciones, en el orden
+     * en que las migraciones las crean (las que dependen de otras, después).
+     *
+     * @param  array<int, string>  $tablas
+     * @param  array<string, mixed>  $esquema
+     * @return array<int, string>
+     */
+    private function enOrden(array $tablas, array $esquema): array
+    {
+        return array_values(array_filter(array_keys($esquema), static fn (string $t): bool => in_array($t, $tablas, true)));
     }
 
     /**
@@ -280,17 +333,21 @@ class PrepararServidor extends Command
         -- CONTIENE CONTRASEÑAS CIFRADAS. NO SE SUBE A GIT; se manda por un canal privado.
         -- Se importa DESPUÉS de database/servidor/casadelpueblo.sql. Crea las cuentas
         -- que falten y pone al día las que ya existen (por correo). No borra ninguna.
+        --   psql -h HOST -U USUARIO -d BASE -v ON_ERROR_STOP=1 -f usuarios.sql
 
-        SET NAMES utf8mb4;
+        BEGIN;
+        SET client_encoding = 'UTF8';
 
         SQL);
 
         $actualiza = implode(', ', array_map(
-            static fn (string $c): string => "`{$c}` = VALUES(`{$c}`)",
+            static fn (string $c): string => EscritorSql::nombre($c).' = EXCLUDED.'.EscritorSql::nombre($c),
             array_values(array_diff(Schema::getColumnListing('users'), ['id'])),
         ));
 
-        $cuentas = $sql->filasDe('users', ' ON DUPLICATE KEY UPDATE '.$actualiza);
+        $cuentas = $sql->filasDe('users', ' ON CONFLICT ("email") DO UPDATE SET '.$actualiza);
+        $sql->contadorDe('users');
+        $sql->escribe("COMMIT;\n");
 
         fclose($archivo);
 
@@ -346,13 +403,13 @@ class PrepararServidor extends Command
             $this->line('  [ok] vendor/ sin enlaces');
         }
 
-        // 3. Los archivos que la base nombra tienen que estar en public/media.
+        // 3. Los archivos que la base nombra tienen que estar en la tabla archivos.
         [$faltan, $delServidor] = $this->archivosQueFaltan();
 
         if ($faltan === []) {
-            $this->line('  [ok] public/media tiene todos los archivos subidos aquí que nombra la base');
+            $this->line('  [ok] La tabla archivos tiene todos los archivos que nombra la base');
         } else {
-            $this->warn('  [!!] '.count($faltan).' archivos nombrados en la base no están en public/media (saldrá la imagen de fábrica):');
+            $this->warn('  [!!] '.count($faltan).' archivos nombrados en la base no están en la tabla archivos (saldrá la imagen de fábrica):');
 
             foreach (array_slice($faltan, 0, 10) as $ruta) {
                 $this->warn('       '.$ruta);
@@ -360,17 +417,17 @@ class PrepararServidor extends Command
         }
 
         if ($delServidor > 0) {
-            $this->line("  [ok] {$delServidor} archivos se subieron en el panel del servidor: viven allá (public/media/servidor) y no viajan en git");
+            $this->line("  [ok] {$delServidor} archivos se subieron en el panel del servidor (servidor/…): están en la misma tabla archivos");
         }
 
-        // 3 bis (2026-11-18). Lo contrario: archivos en public/media que ya no
+        // 3 bis (2026-11-18). Lo contrario: archivos de la tabla que ya no
         //    usa nadie. No impide subir, pero viajarían al servidor como basura.
         $sobran = ArchivosHuerfanos::busca();
 
         if ($sobran === []) {
-            $this->line('  [ok] public/media sin archivos sobrantes');
+            $this->line('  [ok] La tabla archivos sin archivos sobrantes');
         } else {
-            $this->warn('  [!!] '.count($sobran).' archivos de public/media no los usa nadie (basura que subiría al servidor). Revísalos con:');
+            $this->warn('  [!!] '.count($sobran).' archivos de la tabla archivos no los usa nadie (pesan en la base y en el .sql). Revísalos con:');
             $this->warn('       php artisan sitio:limpiar-medios        y bórralos con --borrar (después de sitio:traer-servidor)');
         }
 
@@ -388,7 +445,7 @@ class PrepararServidor extends Command
      */
     private function archivosQueFaltan(): array
     {
-        $disco = (string) config('filesystems.disks.public.root');
+        $disco = Storage::disk('public');
         $rutas = [];
 
         if (Schema::hasTable('media')) {
@@ -411,11 +468,9 @@ class PrepararServidor extends Command
 
             if (str_starts_with($ruta, 'servidor/')) {
                 $delServidor++;
-
-                continue;
             }
 
-            if (! is_file($disco.'/'.$ruta)) {
+            if (! $disco->exists($ruta)) {
                 $faltan[] = $ruta;
             }
         }

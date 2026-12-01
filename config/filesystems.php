@@ -39,40 +39,30 @@ return [
         ],
 
         /*
-         * LO QUE SE SUBE DESDE EL PANEL (portadas, retratos, PDF, miniaturas).
+         * LO QUE SE SUBE DESDE EL PANEL (portadas, carrusel, figuras y PDF de
+         * las noticias, la imagen para compartir).
          *
-         * DOS CAMBIOS DE OCTUBRE DE 2026, y los dos son los que hacen que un
-         * `git pull` baste para que las imágenes se vean en el servidor:
+         * DESDE EL 2026-11-30 VIVE EN LA BASE, no en una carpeta: driver `base`
+         * (App\Archivos\DiscoEnLaBase, tabla `archivos`). La base de PostgreSQL
+         * la comparten la laptop y el servidor de pruebas: una imagen subida
+         * en uno se ve al momento en el otro, sin
+         * git ni .zip. La sirve /media/{ruta} (App\Http\Controllers\MedioController).
+         * El panel y medialibrary no notan la diferencia:
+         * siguen usando el disco `public`.
          *
-         * 1. 'root' ES UNA CARPETA DE VERDAD DENTRO DE public/, no
-         *    storage/app/public detrás del enlace `php artisan storage:link`.
-         *    Un enlace simbólico no viaja en git y el servidor no puede correr
-         *    artisan, así que cada servidor nuevo se quedaba sin imágenes hasta
-         *    que alguien creara el enlace a mano. Ahora Apache sirve los
-         *    archivos directamente, como cualquier otro de public/.
-         *
-         *    Se llama `media` y no `storage` A PROPÓSITO: en el servidor ya
-         *    existe public/storage como enlace (lo creó el primer despliegue).
-         *    Si la carpeta de verdad usara ese mismo nombre, el pull chocaría
-         *    con el enlace. Con otro nombre no hay nada con qué chocar.
-         *
-         * 2. 'url' ES RELATIVA ('/media'), no APP_URL + '/storage'. Con APP_URL,
-         *    una página servida por https://<dominio> escribía sus
-         *    imágenes como http://… cuando el .env del servidor decía http:
-         *    el navegador las bloquea por «contenido mixto». Chrome a veces las
-         *    sube a https por su cuenta y las enseña; Firefox, Safari y Edge,
-         *    no. Se comprobó en producción el 2026-10-21: 16 de 17 imágenes
-         *    pedidas por http://. Una dirección relativa hereda el esquema y el
-         *    dominio de la página, sean los que sean.
+         * 'url' ES RELATIVA, sin http(s):// —una página https nunca pide sus
+         * imágenes por http (el «contenido mixto» de octubre de 2026)—, PERO
+         * LLEVA LA SUBCARPETA de APP_URL delante: en
+         * http://SERVIDOR/carpeta/casadelpueblo las imágenes son
+         * /carpeta/casadelpueblo/media/…, no /media/… (que sería otra
+         * aplicación del servidor). En la raíz de un dominio queda /media.
          *
          * La tabla `media` y los campos de imagen guardan la ruta DENTRO del
-         * disco (`9/portada.jpg`), no la dirección, así que el cambio no
-         * obliga a tocar ni una fila de la base.
+         * disco (`9/portada.jpg`), no la dirección.
          */
         'public' => [
-            'driver' => 'local',
-            'root' => public_path('media'),
-            'url' => '/media',
+            'driver' => 'base',
+            'url' => rtrim((string) parse_url((string) env('APP_URL', ''), PHP_URL_PATH), '/').'/media',
             'visibility' => 'public',
             'throw' => false,
             'report' => false,

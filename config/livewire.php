@@ -41,4 +41,22 @@ return [
         'max_components' => 200,     // de fábrica
     ],
 
+    /*
+     * LOS TEMPORALES DE LAS SUBIDAS, EN EL DISCO LOCAL (2026-11-30). El disco
+     * `public` vive en la base (App\Archivos\DiscoEnLaBase): un temporal ahí
+     * no tendría ruta en disco que comprimir (App\Archivos\Compresor) ni
+     * dirección temporal para la vista previa. Aquí van a storage/app/private/
+     * livewire-tmp y solo el archivo FINAL entra en la base. Como `payload`,
+     * se escribe entero (lo demás, los valores de fábrica de Livewire 4).
+     */
+    'temporary_file_upload' => [
+        'disk' => 'local',
+        'rules' => null,
+        'directory' => null,
+        'middleware' => null,
+        'preview_mimes' => ['png', 'gif', 'bmp', 'svg', 'wav', 'mp4', 'mov', 'avi', 'wmv', 'mp3', 'm4a', 'jpg', 'jpeg', 'mpga', 'webp', 'wma'],
+        'max_upload_time' => 5,
+        'cleanup' => true,
+    ],
+
 ];

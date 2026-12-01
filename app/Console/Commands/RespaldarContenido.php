@@ -31,7 +31,8 @@ use Illuminate\Support\Facades\Schema;
  *
  * LA TABLA `media` SÍ ENTRA, y merece su párrafo porque es la que más se olvida.
  * Guarda el nombre, el tamaño y la carpeta de cada archivo subido; los BYTES
- * viven en public/media, que este repositorio versiona (antes storage/app/public).
+ * viven en la tabla `archivos` desde el 2026-11-30 (antes, en public/media), y
+ * esa tabla también entra en el respaldo.
  * Sin esta tabla, los archivos llegarían a la otra máquina y ninguna portada se
  * vería: el disco tendría las fotos y la base no sabría de ninguna.
  *
@@ -71,6 +72,9 @@ class RespaldarContenido extends Command
         // no una fila de `media`.
         'diapositivas',
         'media',
+        // Los ARCHIVOS subidos (las imágenes y los PDF), en la base desde el
+        // 2026-11-30 (App\Archivos\DiscoEnLaBase). Sin claves ajenas.
+        'archivos',
     ];
 
     /** La versión del formato. Sube si el archivo deja de poder leerse igual. */
@@ -136,10 +140,9 @@ class RespaldarContenido extends Command
         $this->newLine();
         $this->line('Sin solicitudes y sin usuarios, a propósito.');
         $this->line('Para el servidor, además:  php artisan sitio:servidor  (genera database/servidor/casadelpueblo.sql)');
-        $this->line('Ahora:  git add database public/media && git commit -m "Respalda el contenido" && git push');
+        $this->line('Ahora:  git add database && git commit -m "Respalda el contenido" && git push');
         $this->newLine();
-        $this->line('public/media va en el mismo commit a propósito: ahí están los BYTES');
-        $this->line('de las imágenes y los PDF que la tabla media solo nombra.');
+        $this->line('Las imágenes y los PDF van DENTRO del respaldo (la tabla archivos, desde el 2026-11-30).');
 
         return self::SUCCESS;
     }

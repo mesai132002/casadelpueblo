@@ -8,6 +8,7 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Storage;
 use Throwable;
 use ZipArchive;
 
@@ -119,15 +120,15 @@ class TraerServidor extends Command
                 }
             });
         } catch (Throwable $error) {
-            DB::unprepared('SET FOREIGN_KEY_CHECKS = 1');
             $this->error('No se cargó nada: '.$error->getMessage());
             $this->line('Si dice que falta una tabla o una columna, corre  php artisan migrate  y vuelve a intentarlo.');
 
             return self::FAILURE;
         }
 
-        // 4. Los archivos subidos en el servidor (solo vienen en el .zip; con el
-        //    .sql, la copia local de public/media/servidor se deja como está).
+        // 4. Los archivos subidos en el servidor. Desde el 2026-11-30 viven en la
+        //    tabla `archivos` y llegan YA con los datos; esto solo sirve para un
+        //    .zip de antes, que los traía como archivos sueltos.
         $copiados = 0;
 
         if ($zip !== null) {
@@ -193,7 +194,7 @@ class TraerServidor extends Command
         $lee = static fn (string $clave): ?string => preg_match('/^-- '.$clave.': (.+)$/m', $cabecera, $m) === 1 ? trim($m[1]) : null;
 
         // Las tablas que trae, para el resumen: las de sus DELETE.
-        preg_match_all('/^DELETE FROM `([a-z0-9_]+)`;$/m', $sql, $tablas);
+        preg_match_all('/^DELETE FROM "([a-z0-9_]+)";$/m', $sql, $tablas);
 
         return [
             'descargado_en' => $lee('descargado_en'),
@@ -230,18 +231,15 @@ class TraerServidor extends Command
     }
 
     /**
-     * Sustituye public/media/servidor por lo que trae el .zip. Solo acepta
-     * rutas dentro de media/servidor/ y sin «..»: un .zip no puede escribir
-     * fuera de esa carpeta.
+     * Mete en el disco `public` (la tabla `archivos`) los archivos sueltos que
+     * traiga un .zip DE ANTES del 2026-11-30, bajo servidor/. Solo acepta rutas
+     * dentro de media/servidor/ y sin «..». Un .zip de ahora no trae ninguno:
+     * los archivos ya vienen en los datos.
      */
     private function copiaArchivos(ZipArchive $zip): int
     {
         $prefijo = 'media/'.RutaDeMedios::CARPETA_DEL_SERVIDOR.'/';
-        $destino = DescargaDelServidor::carpetaDeSubidasDelServidor();
-
-        File::deleteDirectory($destino);
-        File::ensureDirectoryExists($destino);
-
+        $disco = Storage::disk('public');
         $copiados = 0;
 
         for ($i = 0; $i < $zip->numFiles; $i++) {
@@ -251,11 +249,7 @@ class TraerServidor extends Command
                 continue;
             }
 
-            $relativa = substr($nombre, strlen($prefijo));
-            $final = $destino.DIRECTORY_SEPARATOR.str_replace('/', DIRECTORY_SEPARATOR, $relativa);
-
-            File::ensureDirectoryExists(dirname($final));
-            File::put($final, (string) $zip->getFromIndex($i));
+            $disco->put(RutaDeMedios::CARPETA_DEL_SERVIDOR.'/'.substr($nombre, strlen($prefijo)), (string) $zip->getFromIndex($i));
             $copiados++;
         }
 

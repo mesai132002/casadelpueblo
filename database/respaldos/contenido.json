@@ -1,9 +1,9 @@
 {
     "formato": 2,
     "aviso": "Respaldo del contenido de La Casa del Pueblo. Lo genera «php artisan sitio:respaldar» y lo restaura «php artisan sitio:restaurar». NO contiene la tabla solicitudes (datos personales) ni users (contraseñas). Las filas viajan como datos, no como SQL.",
-    "generado_en": "2026-11-24 11:27:41",
+    "generado_en": "2026-12-01 12:50:06",
     "zona": "America/Mexico_City",
-    "motor": "mysql",
+    "motor": "pgsql",
     "orden": [
         "sitios",
         "versiones_contenido",
@@ -11,7 +11,8 @@
         "tipos_publicacion",
         "publicaciones",
         "diapositivas",
-        "media"
+        "media",
+        "archivos"
     ],
     "tablas": {
         "sitios": [
@@ -183,6 +184,35 @@
                 "updated_at": "2026-11-23 15:40:55"
             }
         ],
-        "media": []
+        "media": [],
+        "archivos": [
+            {
+                "id": 1,
+                "ruta": "carrusel/muestra-1.svg",
+                "tipo": "image/svg+xml",
+                "peso": 613,
+                "created_at": "2026-12-01 12:10:25",
+                "updated_at": "2026-12-01 12:10:25",
+                "contenido": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDcwMCI+PGRlZnM+PGxpbmVhckdyYWRpZW50IGlkPSJnIiB4MT0iMCIgeTE9IjAiIHgyPSIxIiB5Mj0iMSI+PHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjN0IxNDI4Ii8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjQTcxOTMwIi8+PC9saW5lYXJHcmFkaWVudD48L2RlZnM+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iNzAwIiBmaWxsPSJ1cmwoI2cpIi8+PGNpcmNsZSBjeD0iMTI5MCIgY3k9IjE5MCIgcj0iMTIwIiBmaWxsPSIjRDhCNTZEIiBvcGFjaXR5PSIuOSIvPjxwYXRoIGQ9Ik0wIDU2MCBRNDAwIDQ0MCA4MDAgNTQwIFQxNjAwIDUwMFY3MDBIMHoiIGZpbGw9IiM1YzBmMWUiIG9wYWNpdHk9Ii43Ii8+PHBhdGggZD0iTTY0MCA0NzAgODAwIDM0MGwxNjAgMTMwdjE3MEg2NDB6IiBmaWxsPSIjRDhCNTZEIiBvcGFjaXR5PSIuODUiLz48dGV4dCB4PSI2MCIgeT0iODAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmaWxsPSIjZjZlOWVjIiBvcGFjaXR5PSIuOCI+SW1hZ2VuIGRlIGVqZW1wbG88L3RleHQ+PC9zdmc+Cg=="
+            },
+            {
+                "id": 2,
+                "ruta": "carrusel/muestra-2.svg",
+                "tipo": "image/svg+xml",
+                "peso": 684,
+                "created_at": "2026-12-01 12:10:25",
+                "updated_at": "2026-12-01 12:10:25",
+                "contenido": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDcwMCI+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iNzAwIiBmaWxsPSIjRjNGMUVGIi8+PGcgZmlsbD0iI0E3MTkzMCI+PGNpcmNsZSBjeD0iNDIwIiBjeT0iMzMwIiByPSI3MCIvPjxjaXJjbGUgY3g9IjY0MCIgY3k9IjMwMCIgcj0iODAiLz48Y2lyY2xlIGN4PSI4ODAiIGN5PSIzMjAiIHI9Ijc0Ii8+PGNpcmNsZSBjeD0iMTExMCIgY3k9IjMwMCIgcj0iODIiLz48L2c+PGcgZmlsbD0iIzdCMTQyOCI+PHJlY3QgeD0iMzMwIiB5PSI0MjAiIHdpZHRoPSIxODAiIGhlaWdodD0iMjAwIiByeD0iODAiLz48cmVjdCB4PSI1NDUiIHk9IjQwMCIgd2lkdGg9IjE5MCIgaGVpZ2h0PSIyMjAiIHJ4PSI4NSIvPjxyZWN0IHg9Ijc5MCIgeT0iNDEwIiB3aWR0aD0iMTgwIiBoZWlnaHQ9IjIxMCIgcng9IjgwIi8+PHJlY3QgeD0iMTAxNSIgeT0iNDAwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjIyMCIgcng9Ijg1Ii8+PC9nPjxyZWN0IHk9IjYyMCIgd2lkdGg9IjE2MDAiIGhlaWdodD0iODAiIGZpbGw9IiNEOEI1NkQiLz48dGV4dCB4PSI2MCIgeT0iODAiIGZvbnQtZmFtaWx5PSJBcmlhbCxzYW5zLXNlcmlmIiBmb250LXNpemU9IjI4IiBmaWxsPSIjNWQ1ODUzIj5JbWFnZW4gZGUgZWplbXBsbzwvdGV4dD48L3N2Zz4K"
+            },
+            {
+                "id": 3,
+                "ruta": "carrusel/muestra-3.svg",
+                "tipo": "image/svg+xml",
+                "peso": 559,
+                "created_at": "2026-12-01 12:10:25",
+                "updated_at": "2026-12-01 12:10:25",
+                "contenido": "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAwIDcwMCI+PHJlY3Qgd2lkdGg9IjE2MDAiIGhlaWdodD0iNzAwIiBmaWxsPSIjRDhCNTZEIi8+PHBhdGggZD0iTTAgNDMwIFEzMDAgMzMwIDYyMCA0MjAgVDEyNTAgMzgwIDE2MDAgNDIwVjcwMEgweiIgZmlsbD0iI0E3MTkzMCIvPjxwYXRoIGQ9Ik0wIDUyMCBRMzgwIDQ1MCA3NjAgNTIwIFQxNjAwIDUwMFY3MDBIMHoiIGZpbGw9IiM3QjE0MjgiLz48ZyBmaWxsPSIjZmZmIiBvcGFjaXR5PSIuOSI+PHBhdGggZD0iTTI2MCAzNjAgMzAwIDMzMGw0MCAzMHY1MGgtODB6Ii8+PHBhdGggZD0iTTExODAgMzMwIDEyMzAgMjkwbDUwIDQwdjcwaC0xMDB6Ii8+PC9nPjxjaXJjbGUgY3g9IjgwMCIgY3k9IjE3MCIgcj0iOTAiIGZpbGw9IiNmZmYiIG9wYWNpdHk9Ii41NSIvPjx0ZXh0IHg9IjYwIiB5PSI4MCIgZm9udC1mYW1pbHk9IkFyaWFsLHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjgiIGZpbGw9IiMyYzIzMTIiIG9wYWNpdHk9Ii43NSI+SW1hZ2VuIGRlIGVqZW1wbG88L3RleHQ+PC9zdmc+Cg=="
+            }
+        ]
     }
 }

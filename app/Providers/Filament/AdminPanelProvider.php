@@ -10,6 +10,7 @@ use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
 use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationItem;
 use Filament\Panel;
 use Filament\PanelProvider;
 use Filament\Support\Colors\Color;
@@ -29,6 +30,9 @@ use Illuminate\View\Middleware\ShareErrorsFromSession;
  *                  Noticias y actividades (y sus Tipos)
  *   superadmin     además: Contenido del sitio (todos los textos), Cuentas y
  *                  Descargar datos (grupo «Superadmin»)
+ *
+ *   los dos        además, al final: «Laboratorio de diseño» (abre
+ *                  /experimentar-diseno en otra pestaña)
  *
  * Cada pantalla decide en su canAccess() quién la ve; aquí solo se ordena.
  *
@@ -71,6 +75,27 @@ class AdminPanelProvider extends PanelProvider
             ->navigationGroups([
                 'Noticias y actividades',
                 'Superadmin',
+            ])
+            /*
+             * EL LABORATORIO DE DISEÑO: la portada con otro diseño, para elegir
+             * sección por sección antes de cambiar la de verdad. Es una página
+             * del sitio con su propia hoja (no una pantalla del panel), así que
+             * se abre en OTRA PESTAÑA: volver de ella con «atrás» dejaría el
+             * panel a medio cargar. La puerta la cierra el controlador (solo
+             * con sesión del panel). Ver modules/casadelpueblo/routes/web.php.
+             */
+            ->navigationItems([
+                NavigationItem::make('Laboratorio de diseño')
+                    ->icon('heroicon-o-beaker')
+                    ->sort(90)
+                    ->openUrlInNewTab()
+                    ->url(fn (): string => route('sitio.laboratorio')),
+                // La portada con lo elegido en el laboratorio, a todo el ancho.
+                NavigationItem::make('Muestra del nuevo diseño')
+                    ->icon('heroicon-o-sparkles')
+                    ->sort(91)
+                    ->openUrlInNewTab()
+                    ->url(fn (): string => route('sitio.laboratorio.muestra')),
             ])
             ->middleware([
                 EncryptCookies::class,

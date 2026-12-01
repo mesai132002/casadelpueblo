@@ -7,7 +7,8 @@ use Illuminate\Console\Command;
 
 /**
  * `php artisan sitio:limpiar-medios` (2026-11-18): lista los archivos de
- * public/media que ya no usa nadie y, con --borrar, los borra.
+ * la tabla `archivos` (antes public/media) que ya no usa nadie y, con --borrar,
+ * los borra.
  *
  * SOLO EN ESTA MÁQUINA, NUNCA EN EL SERVIDOR (regla 9). Lo borrado aquí se
  * borra allá con el `git pull`, porque public/media viaja en git.
@@ -34,14 +35,14 @@ class LimpiarMedios extends Command
         {--borrar : Borra lo que encuentre (pregunta antes)}
         {--force : Con --borrar, no pregunta}';
 
-    protected $description = 'Lista (y con --borrar, borra) los archivos de public/media que ya no usa ninguna ficha ni el contenido del sitio';
+    protected $description = 'Lista (y con --borrar, borra) los archivos de la tabla archivos que ya no usa ninguna ficha ni el contenido del sitio';
 
     public function handle(): int
     {
         $sobran = ArchivosHuerfanos::busca();
 
         if ($sobran === []) {
-            $this->info('public/media está limpio: todo lo que hay lo usa alguna ficha o el contenido del sitio.');
+            $this->info('La tabla archivos está limpia: todo lo que hay lo usa alguna ficha o el contenido del sitio.');
 
             return self::SUCCESS;
         }
@@ -52,7 +53,7 @@ class LimpiarMedios extends Command
         $this->warn(count($sobran).' archivos que nadie usa ('.number_format($peso / 1048576, 1).' MB):');
 
         foreach ($sobran as $ruta) {
-            $this->line('  public/media/'.$ruta);
+            $this->line('  '.$ruta);
         }
 
         if (! $this->option('borrar')) {

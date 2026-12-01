@@ -5,12 +5,16 @@ namespace App\Providers;
 use App\Archivos\Compresor;
 use App\Microsites\MicrositeContentResolver;
 use App\Microsites\MicrositeRegistry;
+use App\Archivos\DiscoEnLaBase;
 use App\Respaldo\RutaDeMedios;
 use Filament\Forms\Components\BaseFileUpload;
 use Illuminate\Cache\RateLimiting\Limit;
+use Illuminate\Filesystem\FilesystemAdapter;
 use Illuminate\Http\Request;
+use League\Flysystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Spatie\MediaLibrary\MediaCollections\Models\Media;
@@ -32,6 +36,23 @@ class AppServiceProvider extends ServiceProvider
         $this->compresionDeArchivos();
         $this->esquemaSeguro();
         $this->subidasDelServidor();
+        $this->discoEnLaBase();
+    }
+
+    /**
+     * El driver `base` de los discos: los archivos en la tabla `archivos`
+     * (App\Archivos\DiscoEnLaBase). Lo usa el disco `public`
+     * (config/filesystems.php), que es donde cae todo lo que se sube en el
+     * panel: así la laptop y el servidor, que comparten la base, ven las
+     * mismas imágenes.
+     */
+    private function discoEnLaBase(): void
+    {
+        Storage::extend('base', function ($app, array $config): FilesystemAdapter {
+            $adaptador = new DiscoEnLaBase((string) ($config['url'] ?? '/media'));
+
+            return new FilesystemAdapter(new Filesystem($adaptador, $config), $adaptador, $config);
+        });
     }
 
     /**

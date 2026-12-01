@@ -116,8 +116,8 @@ class RestaurarContenido extends Command
 
         $this->newLine();
         $this->info('Listo. Caché de contenido limpiada.');
-        $this->line('Si alguna imagen no se ve, falta traer public/media: la tabla media');
-        $this->line('nombra los archivos, pero los bytes viven ahí.');
+        $this->line('Si alguna imagen no se ve, el respaldo es de antes del 2026-11-30 y no trae');
+        $this->line('la tabla archivos: súbela otra vez en el panel.');
 
         return self::SUCCESS;
     }

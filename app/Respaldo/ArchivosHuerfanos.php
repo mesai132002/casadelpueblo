@@ -223,7 +223,9 @@ class ArchivosHuerfanos
         $partes = [];
 
         foreach (RespaldarContenido::TABLAS as $tabla) {
-            if ($tabla === 'media' || ! Schema::hasTable($tabla)) {
+            // `archivos` son los propios archivos (su contenido en base64): no
+            // es texto donde buscar nombres, y se nombraría a sí mismo.
+            if (in_array($tabla, ['media', 'archivos'], true) || ! Schema::hasTable($tabla)) {
                 continue;
             }
 

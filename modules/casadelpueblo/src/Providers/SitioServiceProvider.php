@@ -5,8 +5,10 @@ namespace CasaDelPueblo\Sitio\Providers;
 use App\Http\Middleware\ResolveActiveMicrosite;
 use App\Microsites\MicrositeRegistry;
 use CasaDelPueblo\Sitio\Cms\ContentSchema;
+use CasaDelPueblo\Sitio\View\DatosDelSitio;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\URL;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 
 /**
@@ -25,6 +27,10 @@ class SitioServiceProvider extends ServiceProvider
     {
         // 1. Las vistas se piden como sitio::inicio, sitio::partials.carrusel…
         $this->loadViewsFrom(__DIR__.'/../../resources/views', 'sitio');
+
+        //    Y lo que todas las páginas necesitan (menú, WhatsApp, contacto,
+        //    «Hoy»…): View\DatosDelSitio, una vez por página.
+        View::composer(DatosDelSitio::VISTAS, DatosDelSitio::class);
 
         // 2. Registro en el motor de contenido: qué campos son editables y cómo
         //    se llega a la vista previa de cada pestaña del panel.

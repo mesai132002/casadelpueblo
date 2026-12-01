@@ -116,9 +116,11 @@ trait EsFichaPublica
 
         // La lista se guarda como JSON (["vieja","otra"]): se busca la cadena
         // entre comillas. Un slug solo lleva minúsculas, números y guiones, así
-        // que no hay comodines de LIKE que escapar.
+        // que no hay comodines de LIKE que escapar. En PostgreSQL una columna
+        // json no admite LIKE («operator does not exist: json ~~ unknown»):
+        // se compara su texto.
         $ficha = static::visibles()
-            ->where('slugs_anteriores', 'like', '%"'.$slug.'"%')
+            ->whereRaw('CAST(slugs_anteriores AS TEXT) LIKE ?', ['%"'.$slug.'"%'])
             ->first();
 
         abort_if($ficha === null, 404);

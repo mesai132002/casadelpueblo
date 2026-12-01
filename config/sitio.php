@@ -77,8 +77,9 @@ return [
     'publicaciones_por_pagina' => 9,
 
     /*
-    | Cuántas noticias y actividades salen en la sección de la portada.
+    | Cuántas noticias y actividades salen en la sección de la portada: la
+    | primera, destacada con su imagen; las demás, en la lista de al lado.
     */
-    'noticias_en_portada' => 3,
+    'noticias_en_portada' => 4,
 
 ];
